@@ -223,6 +223,16 @@ export class CardView {
   /** The fewest positions round: with fewer items, an empty stretch follows the last. */
   get minRing() { return 10; }
 
+  /**
+   * Where between two cards the next one counts as the front one (for settling when a drag ends, the position shown,
+   * and which card a tap opens): 0 is halfway. A view whose front card visibly gives way to the next one sooner (the
+   * card wheel's falls at about 41%) moves it to there, so letting go keeps the card that's showing.
+   */
+  get snapOffset() { return 0; }
+
+  /** The position of the card at the front, at position x. */
+  nearest(x) { return Math.round(x + this.snapOffset); }
+
   /** Whether the cards take clicks, drags and the wheel (not while a note is open over them). */
   get enabled() { return this._enabled; }
   set enabled(on) {
@@ -362,7 +372,7 @@ export class CardView {
   /** The index of the item at the front (or heading there), -1 when there's none. */
   index() {
     if (!this.N) return -1;
-    const s = mod(Math.round(this.mode === 'target' ? this.target : this.pos), this.L);
+    const s = mod(this.mode === 'target' ? Math.round(this.target) : this.nearest(this.pos), this.L);
     return s < this.N ? s : -1;
   }
 
@@ -378,7 +388,7 @@ export class CardView {
 
   // the filled position to settle on from x (leaning the way it's moving)
   snap(x, vel = 0) {
-    const r = Math.round(x + clamp(vel * 0.08, -0.45, 0.45));
+    const r = this.nearest(x + clamp(vel * 0.08, -0.45, 0.45));
     const s = mod(r, this.L);
     if (s < this.N) return r;
     const before = r - (s - (this.N - 1)), after = r + (this.L - s);
@@ -402,7 +412,7 @@ export class CardView {
   /** Turns to the item at index i the short way round. */
   goTo(i, instant = false) {
     if (!this.N || i < 0 || i >= this.N) return;
-    const cur = Math.round(this.mode === 'target' ? this.target : this.pos);
+    const cur = this.mode === 'target' ? Math.round(this.target) : this.nearest(this.pos);
     const base = cur - mod(cur, this.L) + i;
     const v = [base - this.L, base, base + this.L].reduce((a, b) => Math.abs(b - this.pos) < Math.abs(a - this.pos) ? b : a);
     if (instant) { this.pos = this.target = v; this.vel = 0; this.mode = 'idle'; }
@@ -436,7 +446,7 @@ export class CardView {
   update(dt) {
     let moving = this.physics(dt);
     if (this.layout(dt)) moving = true;
-    const shown = this.N ? mod(Math.round(this.pos), this.L) : -1;
+    const shown = this.N ? mod(this.nearest(this.pos), this.L) : -1;
     if (shown !== this.shown) {
       this.shown = shown;
       if (shown < this.N) {
@@ -626,7 +636,7 @@ export class CardView {
           const card = pick(gg.x, gg.y);
           if (!card) return;
           gg.menu = true;
-          const front = this.mode === 'target' ? this.target : Math.round(this.pos);
+          const front = this.mode === 'target' ? this.target : this.nearest(this.pos);
           if (card.v !== front) { this.target = card.v; this.mode = 'target'; this.wake(); }
           this.onMenu(card.item, {x: gg.x, y: gg.y});
         }, 520);
@@ -647,7 +657,12 @@ export class CardView {
         clearTimeout(g.hold);
         if (g.menu) return;   // the menu is up: the finger moving on isn't a turn
         g.axis = Math.abs(e.clientY - g.y0) >= Math.abs(e.clientX - g.x0) * 0.75 ? 'spin' : 'look';
-        if (g.axis === 'spin') { this.mode = 'drag'; this.vel = 0; }
+        if (g.axis === 'spin') {
+          this.mode = 'drag';
+          this.vel = 0;
+          // the cards catch up with the finger: the way it moved before it counted as a drag turns them too
+          this.pos += this.dragTurn(e.clientY - g.y0 - dy);
+        }
       }
       if (g.axis === 'spin') {
         this.pos += this.dragTurn(dy);
@@ -664,8 +679,13 @@ export class CardView {
       clearTimeout(gesture.hold);
       g = null;
       if (gesture.axis === 'spin') {
-        const s = gesture.samples, first = s[0], lastS = s[s.length - 1];
-        const vel = s.length > 1 && lastS.t > first.t ? (lastS.pos - first.pos) / ((lastS.t - first.t) / 1000) : 0;
+        // the speed in the last moment before the finger came up: none if it had stopped before lifting (the moves
+        // before a rest don't count), so the cards stay on the card it stopped at
+        const t = performance.now(), s = gesture.samples;
+        s.push({t, pos: this.pos});
+        while (s.length > 2 && t - s[0].t > 100) s.shift();
+        const first = s[0], lastS = s[s.length - 1];
+        const vel = lastS.t > first.t ? (lastS.pos - first.pos) / ((lastS.t - first.t) / 1000) : 0;
         this.vel = clamp(vel, -30, 30);
         this.mode = 'free';
         this.wake();
@@ -676,7 +696,7 @@ export class CardView {
       const card = pick(e.clientX, e.clientY);
       if (!card) return;
       // the front card is the one resting at the front, or settling there
-      const front = this.mode === 'target' ? this.target : Math.round(this.pos);
+      const front = this.mode === 'target' ? this.target : this.nearest(this.pos);
       if (card.v === front) this.onOpen(card.item, mod(card.v, this.L));
       else { this.target = card.v; this.mode = 'target'; this.wake(); }
     };
@@ -703,7 +723,7 @@ export class CardView {
       }
       const card = pick(e.clientX, e.clientY);
       if (!card) return;
-      const front = this.mode === 'target' ? this.target : Math.round(this.pos);
+      const front = this.mode === 'target' ? this.target : this.nearest(this.pos);
       if (card.v !== front) { this.target = card.v; this.mode = 'target'; this.wake(); }
       this.onMenu(card.item, {x: e.clientX, y: e.clientY});
     });

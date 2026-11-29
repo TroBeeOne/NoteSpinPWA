@@ -318,6 +318,10 @@ export class WheelView extends CardView {
     return moving;
   }
 
+  // The front card falls forward (and the next one shows) once it's turned just past the top: about 41% of the way to
+  // the next card, not halfway. Letting go settles on the card that's showing, so the fallen one doesn't swing back up.
+  get snapOffset() { return 0.5 - FLIP / STEP; }
+
   // the knobs and spindle discs take on the front card's colour
   frontChanged(item) { this.wheelTarget.set(item.face.color); }
 

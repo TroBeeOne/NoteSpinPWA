@@ -170,7 +170,7 @@ way).
 | `js/db-worker.js` | the notebook: SQLite in a worker, a JavaScript port of the desktop app's `Notebook.cs` |
 | `sw.js` | the service worker: every file kept for offline use, and new versions let in when you reload |
 | `manifest.webmanifest`, `icons/` | what makes it installable |
-| `js/editor.js`, `js/notes.js`, `js/crypto.js`, `js/cardview.js`, `js/wheelview.js`, `js/scrollview.js`, `js/views.js`, `js/cardface.js`, `js/ui.js`, `js/icons.js` | from the desktop app (`web/js`): the note editor (less its note windows), the note format, locking, the 3D cards, dialogs. `notes.js`, `crypto.js`, `cardface.js`, `wheelview.js`, `scrollview.js` and `views.js` are unchanged, so fixes there can be copied straight across. |
+| `js/editor.js`, `js/notes.js`, `js/crypto.js`, `js/cardview.js`, `js/wheelview.js`, `js/scrollview.js`, `js/views.js`, `js/cardface.js`, `js/ui.js`, `js/icons.js` | from the desktop app (`web/js`): the note editor (less its note windows), the note format, locking, the 3D cards, dialogs. `notes.js`, `crypto.js`, `cardface.js`, `scrollview.js` and `views.js` are unchanged, so fixes there can be copied straight across; `cardview.js` and `wheelview.js` add the press-and-hold menu for iPhones and letting go on the card that shows (worth taking back to the desktop app). |
 
 **Where the notebook is kept:** SQLite's `opfs-sahpool` storage, in the browser's Origin Private File System. It's
 the one SQLite recommends where the server can't send the COOP/COEP headers its other OPFS storage needs (GitHub Pages
