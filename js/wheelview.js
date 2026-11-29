@@ -322,6 +322,11 @@ export class WheelView extends CardView {
   // the next card, not halfway. Letting go settles on the card that's showing, so the fallen one doesn't swing back up.
   get snapOffset() { return 0.5 - FLIP / STEP; }
 
+  // With fewer notes than places round the wheel, the first note stands right behind the empty stretch after the last
+  // (see depthAt), and nothing shows across it on the fallen side. Stopping in the stretch, the cards go on to that
+  // first note: turned past the last card it's the one waiting; turned back past the first card, it comes back.
+  get gapToFirst() { return true; }
+
   // the knobs and spindle discs take on the front card's colour
   frontChanged(item) { this.wheelTarget.set(item.face.color); }
 

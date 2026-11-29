@@ -387,17 +387,19 @@ export class CardView {
   }
 
   // the filled position to settle on from x (leaning the way it's moving). In the empty stretch between the last
-  // item and the first it goes on round the way the cards were turning (dir: the drag's, when they've slowed to a
-  // stop), as the arrow keys do: the next card is standing right behind the gap, so going back would undo the turn.
-  snap(x, vel = 0, dir = 0) {
+  // item and the first: the nearer of the two, or, in a view that shows the first item waiting right behind the
+  // stretch (gapToFirst), that one
+  snap(x, vel = 0) {
     const r = this.nearest(x + clamp(vel * 0.08, -0.45, 0.45));
     const s = mod(r, this.L);
     if (s < this.N) return r;
     const before = r - (s - (this.N - 1)), after = r + (this.L - s);
-    const way = Math.sign(vel) || Math.sign(dir);
-    if (way) return way > 0 ? after : before;
+    if (this.gapToFirst) return after;
     return Math.abs(x - before) <= Math.abs(after - x) ? before : after;
   }
+
+  /** Whether the cards stopping in the empty stretch settle on the first item (see snap). */
+  get gapToFirst() { return false; }
 
   /** Moves exactly n cards (n < 0: back), counting from where it's already heading. */
   step(n) {
@@ -441,7 +443,10 @@ export class CardView {
     } else if (this.mode === 'free') {
       this.pos += this.vel * dt;
       this.vel *= Math.pow(0.1, dt);
-      if (Math.abs(this.vel) < 1.6) { this.target = this.snap(this.pos, this.vel, this.dragDir); this.mode = 'target'; }
+      // coasting into the empty stretch, in a view that settles on the first item there: it heads straight for it
+      // (back past the first card, a little bounce rather than a long way into nothing and back)
+      const inGap = this.gapToFirst && this.N < this.L && mod(this.nearest(this.pos), this.L) >= this.N;
+      if (Math.abs(this.vel) < 1.6 || inGap) { this.target = this.snap(this.pos, this.vel); this.mode = 'target'; }
       moving = true;
     } else if (this.mode === 'drag') moving = true;
     return moving;
@@ -628,7 +633,7 @@ export class CardView {
       const grabbed = visiblyMoving();
       // a finger wobbles more than a mouse before a tap becomes a drag
       const slop = e.pointerType === 'mouse' ? 8 : 14;
-      g = {id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: 0, axis: null, samples: [], grabbed, slop, pos0: this.pos};
+      g = {id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: 0, axis: null, samples: [], grabbed, slop};
       if (grabbed) { this.vel = 0; this.mode = 'drag'; }
       else if (this.mode === 'free') { this.target = this.snap(this.pos, this.vel); this.mode = 'target'; }
       // press and hold with a finger: the card's menu. Android also sends contextmenu for it (handled there, and
@@ -691,7 +696,6 @@ export class CardView {
         const first = s[0], lastS = s[s.length - 1];
         const vel = lastS.t > first.t ? (lastS.pos - first.pos) / ((lastS.t - first.t) / 1000) : 0;
         this.vel = clamp(vel, -30, 30);
-        this.dragDir = Math.sign(this.pos - gesture.pos0);   // which way the drag turned the cards
         this.mode = 'free';
         this.wake();
         return;

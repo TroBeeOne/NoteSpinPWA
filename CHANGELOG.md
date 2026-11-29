@@ -3,6 +3,14 @@
 What each version of NoteSpin for phones changed. The version is `VERSION` in `sw.js` (Settings → About shows it,
 with the build: the date and commit it was published from).
 
+## 1.0.2
+
+- Swiping back to the card lying in front (with two notes, or at the start of the wheel) keeps it at the front. A
+  swipe or flick that went on past it, into the wheel's empty stretch, used to carry on round to the last note, which
+  came up over it a moment later. Stopping in that stretch now always settles on the note that's waiting right behind
+  it: going forward past the last note, the first one comes up; going back past the first note, it comes back.
+- Coasting into the empty stretch stops there, with a small bounce, instead of running a long way into it and back.
+
 ## 1.0.1
 
 - Letting go of the card wheel keeps the card that's showing. The front card falls once it has turned about 41% of
