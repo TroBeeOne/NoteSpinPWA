@@ -2,7 +2,7 @@
 // keeping its storage, and one tab or window at a time with the notebook.
 
 /** Where NoteSpin's source is (Settings → About). */
-export const SOURCE_URL = 'https://github.com/TroBeeOne/notespinpwa';
+export const SOURCE_URL = 'https://github.com/TroBeeOne/NoteSpinPWA';
 
 /* ---------- where it's running ---------- */
 

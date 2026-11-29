@@ -1,7 +1,7 @@
-// Serves NoteSpin from this folder the way GitHub Pages does: under a path of its own (/notespinpwa/), so a path
+// Serves NoteSpin from this folder the way GitHub Pages does: under a path of its own (/NoteSpinPWA/), so a path
 // that isn't relative shows up as broken here too. No packages needed (Node 18 or later).
 //
-//   node tools/serve.mjs            http://localhost:8080/notespinpwa/
+//   node tools/serve.mjs            http://localhost:8080/NoteSpinPWA/
 //   node tools/serve.mjs 9000       on another port
 //
 // A service worker runs on localhost too (it counts as a secure origin), so installing and working offline can be
@@ -15,7 +15,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = +process.argv[2] || 8080;
-const BASE = '/notespinpwa/';
+const BASE = '/NoteSpinPWA/';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json',

@@ -85,26 +85,30 @@ their password. Moving notes back and forth: export on one, then **Merge** on th
 
 ## Publishing it on GitHub Pages
 
-Free for a public repository (GitHub Pages and GitHub Actions both are).
+This one is published at **https://trobeeone.github.io/NoteSpinPWA/** from
+[github.com/TroBeeOne/NoteSpinPWA](https://github.com/TroBeeOne/NoteSpinPWA). To publish your own copy (free for a
+public repository: GitHub Pages and GitHub Actions both are):
 
-1. **Make the repository** on GitHub, named `notespinpwa` (public, and empty: no README or license), and push this
-   folder to it:
+1. **Make the repository** on GitHub (public, and empty: no README or license), and push this folder to it:
    ```bash
-   git add .
-   git commit -m "NoteSpin for phones"
-   git remote add origin https://github.com/<you>/notespinpwa.git
+   git remote add origin https://github.com/<you>/NoteSpinPWA.git
    git push -u origin main
    ```
 2. **Turn on Pages:** in the repository, *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
 3. **Publish:** the **Publish** workflow (`.github/workflows/pages.yml`) runs on every push to `main`. The first push
    happened before Pages was on, so run it once by hand: *Actions → Publish → Run workflow*. It takes about a
    minute.
-4. **Open it** at `https://<you>.github.io/notespinpwa/` (shown on the workflow run and in *Settings → Pages*), on
+4. **Open it** at `https://<you>.github.io/NoteSpinPWA/` (shown on the workflow run and in *Settings → Pages*), on
    the phone, and install it as above.
 
-Everything in NoteSpin uses relative paths, so it works under `/notespinpwa/`, under another repository name, at
+Everything in NoteSpin uses relative paths, so it works under `/NoteSpinPWA/`, under another repository name, at
 the root of a custom domain (*Settings → Pages → Custom domain*), or on any static web server over **https**
 (a service worker, the storage it uses and encryption all need https; `localhost` counts as secure for testing).
+
+> **One origin for all your project sites.** Every project published as `<you>.github.io/<repository>/` shares one
+> web origin, and browsers keep storage per origin: another of your sites there could read NoteSpin's notes in a
+> visitor's browser. Your own sites, so normally fine; a custom domain (or subdomain) for NoteSpin gives it an origin
+> of its own. (A change of address is a new origin, with an empty notebook: export first, then import there.)
 
 > Without the workflow: *Source: Deploy from a branch* (`main`, `/ (root)`) also serves it (`.nojekyll` is there for
 > that). But then `sw.js` isn't stamped, so phones would fetch every file fresh while online instead of noticing
@@ -131,11 +135,11 @@ For a bigger release, also change `VERSION` in `sw.js` (shown in Settings).
 Needs only Node 18 or later, to serve the files (nothing to install or build):
 
 ```bash
-node tools/serve.mjs          # http://localhost:8080/notespinpwa/
+node tools/serve.mjs          # http://localhost:8080/NoteSpinPWA/
 node tools/check-files.mjs    # sw.js lists every file
 ```
 
-`serve.mjs` serves the folder under `/notespinpwa/`, the way GitHub Pages does, so a path that isn't relative breaks
+`serve.mjs` serves the folder under `/NoteSpinPWA/`, the way GitHub Pages does, so a path that isn't relative breaks
 here too. Locally `sw.js` says `BUILD = 'dev'`, and the service worker then fetches every file fresh (using its copy
 only when offline), so a change shows on reload. To try it on a phone, publish it (phones need https), or use a
 tunnel to the local server. In a desktop browser, the developer tools' device toolbar shows it at phone size;
