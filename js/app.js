@@ -720,8 +720,8 @@ function wire() {
 }
 
 // A new version has been fetched: offered once, quietly (it's used anyway next time NoteSpin starts)
-function updateReady() {
-  toast('A new version of NoteSpin is ready.', {
+async function updateReady() {
+  toast(`${await pwa.waitingName()} is ready.`, {
     action: {label: 'Reload', fn: async () => { try { await app.saveOpenNote(); } finally { pwa.applyUpdate(); } }},
     timeout: 60000,
   });

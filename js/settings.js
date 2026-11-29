@@ -151,7 +151,7 @@ export async function showSettings(app) {
         updText.textContent = 'Checking…';
         const r = await pwa.checkForUpdate();
         upd.disabled = false;
-        if (r === 'ready') { upd.textContent = 'Reload for the new version'; updText.textContent = 'A new version is ready.'; }
+        if (r === 'ready') { upd.textContent = 'Reload for the new version'; updText.textContent = `${await pwa.waitingName()} is ready.`; }
         else updText.textContent = r === 'offline' ? 'No connection: try again later.' : 'This is the latest version.';
       });
     },

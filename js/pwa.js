@@ -77,16 +77,27 @@ export function applyUpdate() {
   setTimeout(() => location.reload(), 4000);   // in case the change of worker isn't reported
 }
 
-/** The version the service worker serves ({version, build}), or null before it's running. */
-export function versionInfo() {
-  const c = navigator.serviceWorker?.controller;
-  if (!c) return Promise.resolve(null);
+// A service worker's version ({version, build}), asked of it; null if it doesn't answer
+function askVersion(worker) {
+  if (!worker) return Promise.resolve(null);
   return new Promise(resolve => {
     const ch = new MessageChannel();
     const t = setTimeout(() => resolve(null), 1500);
     ch.port1.onmessage = e => { clearTimeout(t); resolve(e.data); };
-    c.postMessage({type: 'version'}, [ch.port2]);
+    worker.postMessage({type: 'version'}, [ch.port2]);
   });
+}
+
+/** The version running ({version, build}), or null before the service worker is. */
+export const versionInfo = () => askVersion(navigator.serviceWorker?.controller);
+
+/** The version waiting to be reloaded into, or null. */
+export const waitingVersion = () => askVersion(waitingWorker || reg?.waiting);
+
+/** What to call the waiting version: "NoteSpin 1.0.2" when its number is new, else "A new version of NoteSpin". */
+export async function waitingName() {
+  const [now, next] = await Promise.all([versionInfo(), waitingVersion()]);
+  return next?.version && next.version !== now?.version ? `NoteSpin ${next.version}` : 'A new version of NoteSpin';
 }
 
 /* ---------- installing ---------- */

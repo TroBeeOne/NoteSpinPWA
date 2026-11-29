@@ -8,7 +8,7 @@
 //
 // Every file NoteSpin uses must be in FILES (tools/check-files.mjs checks, and the workflow runs it).
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';   // shown in Settings, and in the message offering it: raise it with every change
 const BUILD = 'dev';   // the publish workflow replaces 'dev' with the date and commit
 const CACHE = `notespin-${VERSION}-${BUILD}`;
 // run from a local copy (tools/serve.mjs): the network first, so a change shows on reload; the cache when offline

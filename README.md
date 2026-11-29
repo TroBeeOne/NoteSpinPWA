@@ -128,7 +128,10 @@ Push a change to `main`. The workflow publishes the files as they are and writes
 
 **When you add, rename or remove a file** the app uses, update the `FILES` list in `sw.js` (it's what's kept for
 offline use). `node tools/check-files.mjs` checks it, and the workflow runs it and stops if the list is wrong.
-For a bigger release, also change `VERSION` in `sw.js` (shown in Settings).
+**Raise `VERSION` in `sw.js`** with each change too (1.0.1, 1.0.2… for fixes; 1.1.0 for new features): it's what
+Settings → About shows, and the message offering the new version names it (*"NoteSpin 1.0.2 is ready"*). The
+update reaches phones either way (that's the build), but the number tells you which one you have. `CHANGELOG.md`
+says what each version changed.
 
 ## Working on it
 
