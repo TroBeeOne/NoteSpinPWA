@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#15171c">
+<meta name="description" content="Sticky notes on a spinning wheel of cards. Works offline; your notes stay on your phone.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NoteSpin">
+<title>NoteSpin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports": {"three": "./js/vendor/three.module.js"}}</script>
+</head>
+<body>
+<script src="js/icons.js"></script>
+
+<!-- where you are: all notes, the categories, or one category's notes (with the way back), and the search -->
+<header id="top" class="top">
+  <button id="backBtn" class="icon-btn back-btn" type="button" title="Back to the categories" aria-label="Back to the categories" hidden><svg><use href="#i-back"/></svg></button>
+  <div class="where">
+    <span id="whereDot" class="dot" hidden></span>
+    <span id="whereTitle" class="where-title">NoteSpin</span>
+    <span id="whereCount" class="where-count"></span>
+  </div>
+  <div id="searchChip" class="chip" hidden>
+    <button id="chipOpen" class="chip-open" type="button" title="Change the search"><svg><use href="#i-search"/></svg><span id="chipText"></span></button>
+    <button id="chipClear" class="chip-x" type="button" title="Clear the search" aria-label="Clear the search"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <span id="wherePos" class="where-pos" aria-live="polite"></span>
+</header>
+
+<!-- search: slides down over the top strip; the cards narrow to what's found as you type -->
+<div id="searchBar" class="search-bar" role="search" hidden>
+  <div class="search">
+    <svg><use href="#i-search"/></svg>
+    <input id="searchInput" type="search" enterkeyhint="search" placeholder="Search notes" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Search notes">
+    <span id="searchInfo" class="search-info" aria-live="polite"></span>
+    <button id="searchClear" class="icon-btn small" type="button" title="Clear" aria-label="Clear the search" hidden><svg><use href="#i-x"/></svg></button>
+  </div>
+  <button id="searchDone" class="text-btn" type="button">Done</button>
+</div>
+
+<main id="stage" aria-label="Note cards">
+  <div id="empty" class="stage-empty" hidden>
+    <p id="emptyText"></p>
+    <button id="emptyBtn" class="primary-btn inline" type="button"></button>
+  </div>
+</main>
+
+<!-- the four buttons: categories (lit while they're shown), search, a new note, settings -->
+<nav id="bar" class="bar" aria-label="NoteSpin">
+  <button id="viewBtn" class="bar-btn" type="button" aria-pressed="false"><svg><use href="#i-grid"/></svg><span>Categories</span></button>
+  <button id="searchBtn" class="bar-btn" type="button"><svg><use href="#i-search"/></svg><span>Search</span></button>
+  <button id="newBtn" class="bar-btn new" type="button"><span class="bubble"><svg><use href="#i-plus"/></svg></span><span>New note</span></button>
+  <button id="settingsBtn" class="bar-btn" type="button"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
+</nav>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<!-- the note editor (js/editor.js) goes here, then dialogs -->
+<div id="dialogs"></div>
+
+<!-- while the notebook opens; or when it's open in another tab, or couldn't be opened -->
+<div id="cover" class="cover">
+  <div class="cover-box">
+    <svg class="cover-logo"><use href="#i-logo"/></svg>
+    <h1>NoteSpin</h1>
+    <p id="coverText">Opening your notes…</p>
+    <div id="coverBtns" class="cover-btns"></div>
+  </div>
+</div>
+<noscript><p class="noscript">NoteSpin needs JavaScript.</p></noscript>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

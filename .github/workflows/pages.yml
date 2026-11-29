@@ -1,0 +1,54 @@
+# Publishes NoteSpin to GitHub Pages on every push to main (or by hand: Actions → Publish → Run workflow).
+#
+# The files are published as they are (nothing is built). One line changes on the way: sw.js gets this push's date
+# and commit as its BUILD, so every publish is a new version that phones notice (see sw.js). First, it checks that
+# sw.js lists every file, so nothing is left out of the copy kept for offline use.
+#
+# Free for a public repository. Settings → Pages → Build and deployment → Source must be "GitHub Actions".
+
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# one publish at a time; a newer push replaces one still waiting
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that sw.js lists every file
+        run: node tools/check-files.mjs
+
+      - name: Gather the site, and stamp this version
+        run: |
+          mkdir _site
+          cp -r index.html manifest.webmanifest sw.js favicon.ico LICENSES.txt css icons js _site/
+          BUILD="$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          sed -i "s/^const BUILD = 'dev';/const BUILD = '$BUILD';/" _site/sw.js
+          grep -q "^const BUILD = '$BUILD';" _site/sw.js || { echo "sw.js: the BUILD line wasn't found"; exit 1; }
+          echo "Publishing build $BUILD"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

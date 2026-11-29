@@ -1,0 +1,7 @@
+context/
+node_modules/
+_site/
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
